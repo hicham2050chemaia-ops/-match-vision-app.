@@ -1,24 +1,27 @@
-name: Build APK
-
+name: Build SCORE RADAR APK
 on:
   push:
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          ZIP=$(ls SCORE-RADAR-Source*.zip 2>/dev/null | head -n1)
+          if [ -z "$ZIP" ]; then echo "ZIP not found"; exit 1; fi
+          mkdir -p work
+          unzip -oq "$ZIP" -d work
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-      - name: Build debug APK
-        run: gradle assembleDebug
+        with: { gradle-version: '8.9' }
+      - name: Build
+        working-directory: work
+        run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: match-vision-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: SCORE-RADAR-debug
+          path: work/app/build/outputs/apk/debug/*.apk
